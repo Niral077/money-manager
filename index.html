@@ -93,7 +93,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 </main>
 <script>
 const KEY='smartMoneyManagerV3';
-const today=()=>new Date().toISOString().slice(0,10);
+function today(){
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${year}-${month}-${day}`;
+}
 const defaults={settings:{base:'AUD',rate:1.65,monthly:0,extra:0,days:6,weekStart:1},income:[],expenses:[],goals:[]};
 let db=load();
 function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(defaults)}}
