@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Smart Money Manager</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#182235;--muted:#718096;--line:#e6eaf1;--nav:#101827;--green:#15966b;--red:#d64d58;--blue:#4263eb;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--nav);color:white;padding:22px max(18px,calc((100% - 1080px)/2)) 18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;font-size:20px}.sub{color:#b8c2d2;font-size:13px}
+main{max-width:1080px;margin:auto;padding:18px}.nav{display:flex;gap:8px;overflow:auto;margin:0 0 16px;padding-bottom:4px}
+.nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:12px;font-weight:650}
+.nav button.active{background:var(--nav);color:white;border-color:var(--nav)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px #16213a08}
+.card h3{margin:0 0 10px;font-size:15px}.muted{color:var(--muted)}.big{font-size:26px;font-weight:800;letter-spacing:-.5px}.small{font-size:12px;color:var(--muted)}
+.span2{grid-column:span 2}.span4{grid-column:span 4}.section-title{font-size:20px;margin:4px 0 14px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.action{border:0;border-radius:15px;background:white;padding:15px 10px;text-align:left;box-shadow:0 2px 10px #16213a0a;color:var(--ink);font-weight:700}.action b{display:block;font-size:23px;margin-bottom:5px;color:var(--blue)}.action span{font-size:12px;color:var(--muted);font-weight:500}
+.progress{height:9px;background:#edf0f5;border-radius:9px;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:var(--green);border-radius:9px}
+.status{font-weight:750;margin-top:7px}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{font-size:13px;font-weight:650;color:#475569;display:block}input,select{width:100%;margin-top:5px;border:1px solid #d9dfeb;border-radius:10px;padding:11px;font:inherit;background:white;color:var(--ink)}
+button.primary{background:var(--blue);color:white;border:0;border-radius:11px;padding:11px 16px;font-weight:750;cursor:pointer}button.secondary{background:#eef2ff;color:#344fc4;border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+button.danger{background:#fff0f0;color:var(--red);border:0;border-radius:8px;padding:6px 9px}
+.full{grid-column:1/-1}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ff;color:#3654c5;font-size:12px;font-weight:700}
+.table{width:100%;border-collapse:collapse}.table td{padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}.right{text-align:right}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:720px){main{padding:13px}.grid{grid-template-columns:repeat(2,1fr)}.span4{grid-column:span 2}.span2{grid-column:span 2}.actions{grid-template-columns:repeat(2,1fr)}.big{font-size:23px}header{padding:18px}.head{align-items:flex-start}}
+</style></head>
+<body>
+<header><div class="head"><div><div class="brand">✦ Smart Money Manager</div><div class="sub">Your money, goals and earning plan in one place</div></div><div><span class="pill" id="currencyBadge">AUD + INR</span></div></div></header>
+<main>
+<div class="nav" id="nav">
+<button class="active" data-tab="home">Home</button><button data-tab="income">Income</button><button data-tab="expenses">Expenses</button><button data-tab="goals">Big expenses</button><button data-tab="settings">Plan & settings</button><button data-tab="reports">Reports</button>
+</div>
+<section id="home">
+<h2 class="section-title">Your dashboard</h2>
+<div class="actions">
+<button class="action" onclick="showTab('income')"><b>＋</b>Add today's income<span>Record what you earned</span></button>
+<button class="action" onclick="showTab('expenses')"><b>−</b>Add expense<span>Record what you spent</span></button>
+<button class="action" onclick="showTab('goals')"><b>◎</b>Add big expense<span>Plan ahead</span></button>
+<button class="action" onclick="showTab('settings')"><b>⚙</b>Update plan<span>Change targets</span></button>
+</div>
+<div class="grid">
+<div class="card"><h3>Today's target</h3><div class="big" id="dailyTarget">$0</div><div class="small" id="dailyTargetNote">Based on your plan</div></div>
+<div class="card"><h3>Earned today</h3><div class="big" id="todayEarned">$0</div><div class="small">Income recorded today</div></div>
+<div class="card"><h3>This week's target</h3><div class="big" id="weeklyTarget">$0</div><div class="small">Your planned weekly income</div></div>
+<div class="card"><h3>Earned this week</h3><div class="big" id="weekEarned">$0</div><div class="small" id="weekProgressText">0% of weekly target</div><div class="progress"><i id="weekProgress" style="width:0%"></i></div></div>
+<div class="card span2"><h3>Today's performance</h3><div class="big" id="performance">$0</div><div id="performanceNote" class="status muted">Add your income to see your progress.</div><div class="small" id="catchup"></div></div>
+<div class="card span2"><h3>Suggested income allocation</h3><div class="small">A suggested split of your weekly target. Actual income stays recorded as income until you allocate or spend it.</div><div id="allocation" style="margin-top:10px"></div></div>
+<div class="card"><h3>Regular expenses / week</h3><div class="big" id="regularWeekly">$0</div><div class="small">Based on your monthly plan</div></div>
+<div class="card"><h3>Big expense savings / week</h3><div class="big" id="goalWeekly">$0</div><div class="small">Needed for due dates</div></div>
+<div class="card"><h3>Extra savings / week</h3><div class="big" id="extraWeekly">$0</div><div class="small">Your personal savings target</div></div>
+<div class="card"><h3>Available balance*</h3><div class="big" id="balance">$0</div><div class="small">Recorded income minus expenses</div></div>
+<div class="card span4"><div class="row"><h3>Upcoming big expenses</h3><button class="secondary" onclick="showTab('goals')">View all</button></div><div id="homeGoals"></div></div>
+</div>
+<p class="small">*Balance is calculated from transactions entered in this app. It is not a live bank balance. Targets are estimates based on the plan you enter.</p>
+</section>
+
+<section id="income" class="hidden"><h2 class="section-title">Add income</h2><div class="card"><form id="incomeForm">
+<div><label>Amount</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250"></div>
+<div><label>Currency</label><select name="currency"><option>AUD</option><option>INR</option></select></div>
+<div><label>Date</label><input name="date" type="date" required></div><div><label>Source (optional)</label><input name="note" placeholder="Work, extra shift..."></div>
+<div class="full"><button class="primary">Save income</button></div></form></div><div class="card" style="margin-top:14px"><h3>Recent income</h3><div id="incomeList"></div></div></section>
+
+<section id="expenses" class="hidden"><h2 class="section-title">Expenses</h2><div class="card"><form id="expenseForm">
+<div><label>Expense name</label><input name="name" required placeholder="Groceries, rent, petrol"></div><div><label>Amount</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Currency</label><select name="currency"><option>AUD</option><option>INR</option></select></div><div><label>Date</label><input name="date" type="date" required></div>
+<div><label>Category</label><select name="category"><option>Regular</option><option>Other</option></select></div><div><label>Repeat monthly? (for plan only)</label><select name="recurring"><option value="no">No</option><option value="yes">Yes</option></select></div>
+<div class="full"><button class="primary">Save expense</button></div></form></div><div class="card" style="margin-top:14px"><h3>Recent expenses</h3><div id="expenseList"></div></div></section>
+
+<section id="goals" class="hidden"><h2 class="section-title">Big expense planner</h2><div class="card"><form id="goalForm">
+<div><label>Expense / goal name</label><input name="name" required placeholder="Tuition fees, travel, car repair"></div><div><label>Total amount</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Currency</label><select name="currency"><option>AUD</option><option>INR</option></select></div><div><label>Due date</label><input name="due" type="date" required></div>
+<div><label>Already saved</label><input name="saved" type="number" min="0" step="0.01" value="0"></div><div><label>Priority</label><select name="priority"><option>High</option><option>Medium</option><option>Low</option></select></div>
+<div class="full"><button class="primary">Add big expense</button></div></form></div><div class="card" style="margin-top:14px"><h3>Your upcoming goals</h3><div id="goalList"></div></div></section>
+
+<section id="settings" class="hidden"><h2 class="section-title">Your earning plan</h2><div class="card"><form id="settingsForm">
+<div><label>Currency used for your main plan</label><select name="base"><option>AUD</option><option>INR</option></select></div>
+<div><label>Exchange rate: 1 AUD = how many INR?</label><input name="rate" type="number" min="0.01" step="0.01"></div>
+<div><label>Regular monthly expenses (base currency)</label><input name="monthly" type="number" min="0" step="0.01"></div>
+<div><label>Extra savings goal per month</label><input name="extra" type="number" min="0" step="0.01"></div>
+<div><label>Working days per week</label><input name="days" type="number" min="1" max="7" step="1"></div>
+<div><label>Start week on</label><select name="weekStart"><option value="1">Monday</option><option value="0">Sunday</option></select></div>
+<div class="full"><button class="primary">Save earning plan</button></div></form></div>
+<div class="card" style="margin-top:14px"><h3>How your target is calculated</h3><p class="muted">Weekly target = weekly share of regular monthly expenses + weekly savings required for all upcoming big expenses + weekly share of your extra savings goal. Daily target = weekly target divided by your working days.</p><p class="muted">The app converts INR amounts to your selected base currency using the exchange rate you enter. Update that rate when needed; it is not live.</p></div>
+<div class="card" style="margin-top:14px"><h3>Backup your data</h3><p class="muted">Your information is stored in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><button class="secondary" onclick="exportData()">Export backup</button> <label style="display:inline-block"> <span class="secondary" style="display:inline-block;cursor:pointer">Import backup<input type="file" accept="application/json" id="importFile" style="display:none"></span></label></div>
+</section>
+
+<section id="reports" class="hidden"><h2 class="section-title">Reports</h2><div class="grid">
+<div class="card"><h3>Total income</h3><div class="big" id="totalIncome">$0</div></div><div class="card"><h3>Total expenses</h3><div class="big" id="totalExpense">$0</div></div><div class="card"><h3>Net recorded</h3><div class="big" id="net">$0</div></div><div class="card"><h3>Open big goals</h3><div class="big" id="openGoals">$0</div></div>
+<div class="card span4"><h3>Monthly summary (base currency)</h3><div id="monthlyReport"></div></div></div></section>
+<footer>Private device storage · No bank connection · Remember to export backups</footer>
+</main>
+<script>
+const KEY='smartMoneyManagerV3';
+const today=()=>new Date().toISOString().slice(0,10);
+const defaults={settings:{base:'AUD',rate:1.65,monthly:0,extra:0,days:6,weekStart:1},income:[],expenses:[],goals:[]};
+let db=load();
+function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toBase(amount,currency){let n=Number(amount)||0;if(currency===db.settings.base)return n;return db.settings.base==='AUD'?n/db.settings.rate:n*db.settings.rate}
+function money(n){return new Intl.NumberFormat(undefined,{style:'currency',currency:db.settings.base,maximumFractionDigits:2}).format(n||0)}
+function dateObj(s){return new Date(s+'T12:00:00')}
+function weekStartDate(d=new Date()){let x=new Date(d);let day=x.getDay(),diff=(day-db.settings.weekStart+7)%7;x.setDate(x.getDate()-diff);x.setHours(0,0,0,0);return x}
+function isThisWeek(s){let d=dateObj(s);return d>=weekStartDate()&&d<new Date(weekStartDate().getTime()+7*86400000)}
+function calc(){
+ let regular=Number(db.settings.monthly||0)*12/52;
+ let extra=Number(db.settings.extra||0)*12/52;
+ let now=new Date();let goalWeekly=0;
+ for(const g of db.goals){let remain=Math.max(0,toBase(g.amount,g.currency)-toBase(g.saved||0,g.currency));let days=Math.max(1,Math.ceil((dateObj(g.due)-new Date(today()+'T00:00:00'))/86400000));let weeks=Math.max(1,days/7);goalWeekly+=remain/weeks}
+ let weekly=regular+extra+goalWeekly, daily=weekly/Math.max(1,Number(db.settings.days)||1);
+ return {regular,extra,goalWeekly,weekly,daily}
+}
+function sum(list,filter=()=>true){return list.filter(filter).reduce((a,x)=>a+toBase(x.amount,x.currency),0)}
+function render(){
+ const c=calc(),base=db.settings.base;
+ document.getElementById('currencyBadge').textContent=base+' + '+(base==='AUD'?'INR':'AUD');
+ const todayIncome=sum(db.income,x=>x.date===today()),weekIncome=sum(db.income,x=>isThisWeek(x.date));
+ const todayTarget=c.daily,delta=todayIncome-todayTarget;
+ set('dailyTarget',money(c.daily));set('todayEarned',money(todayIncome));set('weeklyTarget',money(c.weekly));set('weekEarned',money(weekIncome));
+ let pct=c.weekly?Math.min(100,weekIncome/c.weekly*100):0;set('weekProgressText',Math.round(pct)+'% of weekly target');document.getElementById('weekProgress').style.width=pct+'%';
+ set('performance',money(Math.abs(delta)));
+ let perf=document.getElementById('performanceNote');perf.className='status '+(delta>=0?'good':'bad');perf.textContent=c.weekly===0?'Set your plan to calculate a target.':delta>=0?'Above target — '+money(delta)+' extra earned today.':'Below target — '+money(-delta)+' short of today’s target.';
+ let remaining=Math.max(0,c.weekly-weekIncome);let now=new Date(),daysLeft=0;for(let i=0;i<7;i++){let d=new Date(weekStartDate());d.setDate(d.getDate()+i);if(d>=new Date(today()+'T00:00:00')&&((d.getDay()-db.settings.weekStart+7)%7)<db.settings.days)daysLeft++}
+ set('catchup',remaining>0?'To reach this week’s target, aim for '+money(remaining/Math.max(1,daysLeft))+' per remaining planned workday.':'Weekly target achieved. Great work!');
+ set('regularWeekly',money(c.regular));set('goalWeekly',money(c.goalWeekly));set('extraWeekly',money(c.extra));
+ set('balance',money(sum(db.income)-sum(db.expenses)));
+ let alloc=[['Regular expenses',c.regular],['Big expenses',c.goalWeekly],['Extra savings',c.extra]];
+ document.getElementById('allocation').innerHTML=alloc.map(a=>`<div class="row item"><span>${a[0]}</span><b>${money(a[1])}/wk</b></div>`).join('');
+ document.getElementById('homeGoals').innerHTML=db.goals.length?db.goals.slice().sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4).map(goalHtml).join(''):'<p class="muted">No big expenses added yet. Add your first upcoming payment.</p>';
+ document.getElementById('incomeList').innerHTML=listHtml(db.income,'income');document.getElementById('expenseList').innerHTML=listHtml(db.expenses,'expense');document.getElementById('goalList').innerHTML=db.goals.length?db.goals.map(goalHtml).join(''):'<p class="muted">No goals added yet.</p>';
+ set('totalIncome',money(sum(db.income)));set('totalExpense',money(sum(db.expenses)));set('net',money(sum(db.income)-sum(db.expenses)));set('openGoals',db.goals.length);
+ let months={};[...db.income.map(x=>({...x,type:'Income'})),...db.expenses.map(x=>({...x,type:'Expense'}))].forEach(x=>{let m=x.date.slice(0,7);months[m]??={Income:0,Expense:0};months[m][x.type]+=toBase(x.amount,x.currency)});
+ document.getElementById('monthlyReport').innerHTML=Object.keys(months).sort().reverse().map(m=>`<div class="row item"><b>${m}</b><span>Income ${money(months[m].Income)} · Expenses ${money(months[m].Expense)}</span></div>`).join('')||'<p class="muted">Add transactions to see your monthly report.</p>';
+}
+function set(id,v){document.getElementById(id).textContent=v}
+function goalHtml(g){let total=toBase(g.amount,g.currency),saved=toBase(g.saved||0,g.currency),p=total?Math.min(100,saved/total*100):0;let days=Math.max(0,Math.ceil((dateObj(g.due)-new Date(today()+'T00:00:00'))/86400000));return `<div class="item"><div class="row"><b>${esc(g.name)}</b><span class="pill">${esc(g.priority)}</span></div><div class="row"><span class="muted">${esc(g.due)} · ${days} days left</span><b>${money(total-saved)} remaining</b></div><div class="progress"><i style="width:${p}%"></i></div><div class="row small"><span>${money(saved)} saved of ${money(total)}</span><button class="danger" onclick="deleteItem('goals','${g.id}')">Delete</button></div></div>`}
+function listHtml(list,type){return list.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(x=>`<div class="row item"><div><b>${esc(x.name||x.note||type)}</b><div class="small">${esc(x.date)} · ${x.currency}</div></div><div class="right"><b>${money(toBase(x.amount,x.currency))}</b><div><button class="danger" onclick="deleteItem('${type==='income'?'income':'expenses'}','${x.id}')">Delete</button></div></div></div>`).join('')||'<p class="muted">Nothing recorded yet.</p>'}
+function deleteItem(type,id){if(confirm('Delete this entry?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function showTab(tab){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function formObj(form){return Object.fromEntries(new FormData(form).entries())}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+document.getElementById('incomeForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);db.income.push({...x,id:id(),amount:Number(x.amount),date:x.date||today()});e.target.reset();e.target.date.value=today();save();showTab('home')}
+document.getElementById('expenseForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);db.expenses.push({...x,id:id(),amount:Number(x.amount)});if(x.recurring==='yes'&&x.category==='Regular'){let baseAmount=toBase(x.amount,x.currency);db.settings.monthly+=baseAmount}e.target.reset();e.target.date.value=today();save();showTab('home')}
+document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);db.goals.push({...x,id:id(),amount:Number(x.amount),saved:Number(x.saved||0)});e.target.reset();save();showTab('home')}
+document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();let x=formObj(e.target);db.settings={...db.settings,...x,rate:Number(x.rate)||1.65,monthly:Number(x.monthly)||0,extra:Number(x.extra)||0,days:Number(x.days)||6,weekStart:Number(x.weekStart)};save();showTab('home')}
+function fillSettings(){let f=document.getElementById('settingsForm');Object.keys(db.settings).forEach(k=>{if(f.elements[k])f.elements[k].value=db.settings[k]})}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='money-manager-backup.json';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.settings||!Array.isArray(x.income)||!Array.isArray(x.expenses)||!Array.isArray(x.goals))throw Error();db=x;save();fillSettings();alert('Backup imported.')}catch(err){alert('This backup file is not valid.')}e.target.value=''}
+document.getElementById('incomeForm').date.value=today();document.getElementById('expenseForm').date.value=today();fillSettings();render();
+</script></body></html>
